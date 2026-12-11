@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Retraction &amp; Contestation Index</title>
+<style>
+  :root { --red:#c62828; --orange:#ef6c00; --yellow:#f9a825; --green:#2e7d32; --ink:#1a1a2e; --muted:#6b7280; --line:#e5e7eb; --bg:#fafafa; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color:var(--ink); background:var(--bg); line-height:1.55; }
+  header { background:var(--ink); color:#fff; padding:28px 20px; }
+  header h1 { margin:0 0 6px; font-size:1.5rem; letter-spacing:.2px; }
+  header p { margin:0; color:#cbd5e1; font-size:.9rem; }
+  main { max-width: 980px; margin: 0 auto; padding: 24px 20px 60px; }
+  .search { display:flex; gap:8px; margin-bottom:20px; }
+  .search input { flex:1; padding:12px 14px; font-size:1rem; border:1px solid var(--line); border-radius:8px; }
+  .search button { padding:12px 18px; font-size:1rem; border:0; border-radius:8px; background:var(--ink); color:#fff; cursor:pointer; }
+  .hint { color:var(--muted); font-size:.82rem; margin:-12px 0 20px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:10px; padding:16px 18px; margin-bottom:14px; }
+  .card h3 { margin:0 0 4px; font-size:1.05rem; }
+  .card .doi { font-family: ui-monospace, Consolas, monospace; color:#0b5394; font-size:.85rem; word-break:break-all; }
+  .badge { display:inline-block; padding:2px 9px; border-radius:999px; font-size:.75rem; font-weight:600; color:#fff; margin-right:6px; }
+  .b-retraction { background:var(--red); } .b-expression_of_concern { background:var(--orange); }
+  .b-correction { background:var(--yellow); } .b-reinstatement { background:var(--green); }
+  .meta { color:var(--muted); font-size:.85rem; margin-top:6px; }
+  .reason { margin-top:8px; font-size:.9rem; }
+  .reason b { color:var(--red); }
+  .count { color:var(--muted); font-size:.85rem; margin:18px 0 8px; }
+  table { width:100%; border-collapse:collapse; background:#fff; font-size:.85rem; }
+  th, td { text-align:left; padding:8px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { background:#f1f5f9; position:sticky; top:0; }
+  .empty { color:var(--muted); padding:20px; text-align:center; }
+  footer { color:var(--muted); font-size:.8rem; padding:0 20px 40px; max-width:980px; margin:0 auto; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Retraction &amp; Contestation Index</h1>
+  <p>An open, DOI-keyed record of retractions and post-publication contestations — the seed of a trust layer over the scholarly citation graph.</p>
+</header>
+
+<main>
+  <div class="search">
+    <input id="q" placeholder="Works — paste a DOI, or search title / venue…" autofocus>
+    <button onclick="runSearch()">Look up work</button>
+  </div>
+  <div class="search">
+    <input id="aname" placeholder="Author — full name, e.g. Nurul Nadia Rudi">
+    <input id="aaff" placeholder="Affiliation (optional)">
+    <input id="ukey" placeholder="Your OpenAlex key (optional)">
+    <button onclick="runAuthorSearch()">Look up author</button>
+  </div>
+  <div class="hint">Records are public facts only. A retraction is a fact, not a judgment of misconduct. &ldquo;Not found&rdquo; never means &ldquo;clean&rdquo;. Full terms: DISCLAIMER.md</div>
+
+  <div id="results"></div>
+  <div class="count" id="count"></div>
+  <div id="table"></div>
+</main>
+
+<footer>
+  Data: CC0 1.0 (built from Retraction Watch — the Crossref public dataset — and Crossref). Code: MIT.
+  See SPEC.md for the schema. Missing fields are reported as "not yet scanned", not as "clean".
+</footer>
+
+<script>
+let WORKS = [];
+let DATA_META = {};
+
+function badge(type) {
+  const t = (type || "retraction").toLowerCase().replace(/ /g, "_");
+  const map = { retraction:"Retraction", expression_of_concern:"Expression of Concern", correction:"Correction", reinstatement:"Reinstatement" };
+  return '<span class="badge b-' + t + '">' + (map[t] || t) + '</span>';
+}
+
+function card(w) {
+  const r = (w.signals && w.signals.retraction) || {};
+  const pp = (w.signals && w.signals.pubpeer) || {};
+  const reason = r.reason ? ('<div class="reason"><b>Reason:</b> ' + esc(r.reason) + '</div>') : '<div class="reason"><b>Reason:</b> <i>not yet enriched</i></div>';
+  const date = r.date ? esc(r.date) : '—';
+  const venue = w.work.venue ? esc(w.work.venue) : '—';
+  const year = w.work.year ? w.work.year : '—';
+  const authors = (w.authors && w.authors.length) ? esc(w.authors.join(', ')) : '—';
+  let pubpeerHtml = '';
+  if (pp.scanned === false) {
+    pubpeerHtml = '<div class="meta">PubPeer: <i>not scanned</i></div>';
+  } else if (pp.total_comments > 0) {
+    pubpeerHtml = '<div class="meta">PubPeer: <b>' + pp.total_comments + '</b> comments' + (pp.url ? ' · <a href="' + esc(pp.url) + '" target="_blank" rel="noopener">view</a>' : '') + '</div>';
+    if (pp.comment_excerpts && pp.comment_excerpts.length) {
+      pubpeerHtml += '<div class="reason"><b>Comment:</b> ' + esc(pp.comment_excerpts[0].excerpt) + '</div>';
+    }
+  } else {
+    pubpeerHtml = '<div class="meta">PubPeer: no comments found</div>';
+  }
+  return '<div class="card">' +
+    '<h3>' + esc(w.work.title || '(untitled)') + '</h3>' +
+    '<div>' + badge(r.type) + ' <span class="doi">' + esc(w.doi) + '</span></div>' +
+    '<div class="meta">' + venue + ' · ' + year + ' · retraction date: ' + date + ' · cited by: ' + (w.cited_by_count || 0) + '</div>' +
+    '<div class="meta">Authors: ' + authors + '</div>' +
+    reason +
+    pubpeerHtml +
+  '</div>';
+}
+
+function esc(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+function renderWork(p) {
+  const res = document.getElementById('results');
+  const tbl = document.getElementById('table');
+  const cnt = document.getElementById('count');
+  if (p.error) { res.innerHTML = '<div class="card empty">' + esc(p.error) + '</div>'; return; }
+  const rw = p.retraction;
+  const pp = p.pubpeer || {};
+  const w = p.work || {};
+  let html = '<div class="card">';
+  html += '<h3>' + esc(w.title || '(untitled)') + '</h3>';
+  html += '<div class="doi">' + esc(p.doi || '') + '</div>';
+  html += '<div class="meta">' + esc(w.venue || '') + (w.year ? ' · ' + w.year : '') + '</div>';
+  if (rw) {
+    html += '<div class="reason"><b>Retraction Watch:</b> <span class="badge b-retraction">' + esc(rw.nature || 'Retraction') + '</span></div>';
+    html += '<div class="reason"><b>Reason:</b> ' + esc(rw.reason || '—') + '</div>';
+    html += '<div class="meta">Retraction date: ' + esc(rw.date || '—') + ' · Journal: ' + esc(rw.journal || '—') + '</div>';
+    html += '<div class="meta">Authors: ' + esc(rw.authors || '—') + '</div>';
+  } else {
+    html += '<div class="reason"><b>Retraction Watch:</b> no record found</div>';
+  }
+  if (pp.found) {
+    html += '<div class="reason"><b>PubPeer:</b> ' + pp.total_comments + ' comments · ' + (pp.author_responded ? 'author responded' : 'no author response') + (pp.url ? ' · <a href="' + esc(pp.url) + '" target="_blank" rel="noopener">view on PubPeer</a>' : '') + '</div>';
+    if (pp.updates && pp.updates.length) {
+      html += '<div class="meta">Updates: ' + esc(pp.updates.join(', ')) + '</div>';
+    }
+    for (const cm of (pp.comments || [])) {
+      html += '<div class="card" style="margin-top:10px;border-left:3px solid #e5e7eb">';
+      html += '<div class="meta"><b>' + esc(cm.author || 'anonymous') + '</b>' + (cm.role ? ' (' + esc(cm.role) + ')' : '') + ' · ' + esc(cm.date || '') + '</div>';
+      html += '<div class="reason">' + esc(cm.text) + '</div>';
+      html += '</div>';
+    }
+  } else {
+    html += '<div class="reason"><b>PubPeer:</b> no comments found</div>';
+  }
+  html += '</div>';
+  res.innerHTML = html;
+  tbl.innerHTML = '';
+  cnt.textContent = '';
+}
+
+function runSearch() {
+  const raw = document.getElementById('q').value.trim();
+  const res = document.getElementById('results');
+  const tbl = document.getElementById('table');
+  const cnt = document.getElementById('count');
+  if (!raw) { renderAll(); return; }
+  const doiMatch = raw.match(/10\.\d{4,9}\/[-._;()\/:A-Za-z0-9]+/i);
+  if (doiMatch) {
+    const doi = doiMatch[0];
+    cnt.textContent = 'Looking up DOI…';
+    tbl.innerHTML = '';
+    res.innerHTML = '<div class="card">Querying Retraction Watch + PubPeer…</div>';
+    fetch('/api/work?doi=' + encodeURIComponent(doi))
+      .then(r => r.json())
+      .then(p => { renderWork(p); cnt.textContent = ''; })
+      .catch(e => { res.innerHTML = '<div class="card empty">DOI lookup failed: ' + esc(String(e)) + ' (backend /api/work may not be running).</div>'; cnt.textContent = ''; });
+    return;
+  }
+  const q = raw.toLowerCase();
+  const hits = WORKS.filter(w => {
+    const hay = (w.doi + ' ' + (w.work.title||'') + ' ' + (w.work.venue||'') + ' ' + (w.authors||[]).join(' ')).toLowerCase();
+    return hay.indexOf(q) !== -1;
+  });
+  cnt.textContent = hits.length + ' match' + (hits.length === 1 ? '' : 'es') + ' of ' + WORKS.length + ' records.';
+  res.innerHTML = hits.map(card).join('') || '<div class="card empty">No match. Try a DOI, a title word, or an author surname.</div>';
+  tbl.innerHTML = '';
+}
+
+function renderAll() {
+  const res = document.getElementById('results');
+  const tbl = document.getElementById('table');
+  const cnt = document.getElementById('count');
+  res.innerHTML = '';
+  cnt.textContent = WORKS.length + ' records (seed ' + DATA_META.as_of + ').';
+  let html = '<table><thead><tr><th>DOI</th><th>Title</th><th>Venue</th><th>Year</th><th>Type</th><th>Reason</th><th>PubPeer</th><th>Cited by</th></tr></thead><tbody>';
+  for (const w of WORKS) {
+    const r = (w.signals && w.signals.retraction) || {};
+    const pp = (w.signals && w.signals.pubpeer) || {};
+    const ppc = (pp.scanned === false) ? '?' : (pp.total_comments || 0);
+    html += '<tr><td class="doi">' + esc(w.doi) + '</td><td>' + esc(w.work.title || '') + '</td><td>' + esc(w.work.venue || '') + '</td><td>' + (w.work.year || '') + '</td><td>' + esc(r.type || '') + '</td><td>' + esc(r.reason || '') + '</td><td>' + ppc + '</td><td>' + (w.cited_by_count || 0) + '</td></tr>';
+  }
+  html += '</tbody></table>';
+  tbl.innerHTML = html;
+}
+
+function runAuthorSearch() {
+  const name = document.getElementById('aname').value.trim();
+  const aff = document.getElementById('aaff').value.trim();
+  const ukey = document.getElementById('ukey').value.trim();
+  const res = document.getElementById('results');
+  const tbl = document.getElementById('table');
+  const cnt = document.getElementById('count');
+  if (!name) return;
+  cnt.textContent = 'Looking up author…';
+  tbl.innerHTML = '';
+  res.innerHTML = '<div class="card">Querying Retraction Watch + OpenAlex + PubPeer… (first run may take ~30s while the database downloads)</div>';
+  let url = '/api/author?name=' + encodeURIComponent(name) + (aff ? '&affiliation=' + encodeURIComponent(aff) : '');
+  if (ukey) url += '&api_key=' + encodeURIComponent(ukey);
+  fetch(url)
+    .then(r => r.json())
+    .then(p => { renderAuthor(p); cnt.textContent = ''; })
+    .catch(e => { res.innerHTML = '<div class="card empty">Author lookup failed: ' + esc(String(e)) + '. The backend /api/author may not be running (open via `python app.py`, not as file://).</div>'; cnt.textContent = ''; });
+}
+
+function renderAuthor(p) {
+  const res = document.getElementById('results');
+  if (p.error) { res.innerHTML = '<div class="card empty">' + esc(p.error) + '</div>'; return; }
+  const rw = p.retraction_watch || {};
+  const pp = p.pubpeer || {};
+  const oa = p.openalex || {};
+  const idc = p.identity || {};
+  const h = p.h_index || {};
+  let html = '';
+  if (p.openalex_quota_exhausted) {
+    html += '<div class="card" style="border-left:4px solid #ef6c00"><b>Today&rsquo;s shared disambiguation quota is used up.</b> Retraction Watch + PubPeer results below are still complete; only OpenAlex disambiguation / h-index was skipped. <a href="https://openalex.org/settings/api-key" target="_blank" rel="noopener">Get a free OpenAlex API key</a>, paste it in the &ldquo;Your OpenAlex key&rdquo; box above, then look up again to restore it.</div>';
+  }
+  html += '<div class="card">';
+  html += '<h3>' + esc(p.name || '(unknown)') + '</h3>';
+  html += '<div>' + (idc.openalex_disambiguated ? '<span class="badge b-reinstatement">OpenAlex-disambiguated</span>' : '<span class="badge b-expression_of_concern">name-match only</span>') + ' confidence: ' + esc(idc.confidence || '—') + '</div>';
+  html += '<div class="meta">' + esc(idc.note || '') + '</div>';
+  if (oa.openalex_id) {
+    html += '<div class="meta">h-index: <b>' + (h.h_index != null ? h.h_index : '—') + '</b> (' + esc(h.source || '') + ') · works: ' + (oa.works_count != null ? oa.works_count : '—') + ' · cited by: ' + (oa.cited_by_count || 0) + '</div>';
+    html += '<div class="meta">Institutions: ' + esc((oa.last_known_institutions || []).join(', ') || '—') + '</div>';
+    html += '<div class="meta">Topics: ' + esc((oa.topics || []).join(' · ')) + '</div>';
+  }
+  html += '<div class="reason"><b>Retraction Watch:</b> ' + (rw.matched_records || 0) + ' records — ' + (rw.retraction_count || 0) + ' retraction, ' + (rw.expression_of_concern_count || 0) + ' expression of concern, ' + (rw.correction_count || 0) + ' correction</div>';
+  if (rw.works && rw.works.length) {
+    html += '<table><thead><tr><th>DOI</th><th>Journal</th><th>Nature</th><th>Date</th><th>Reason</th></tr></thead><tbody>';
+    for (const w of rw.works) {
+      html += '<tr><td class="doi">' + esc(w.doi) + '</td><td>' + esc(w.journal || '') + '</td><td>' + esc(w.nature || '') + '</td><td>' + esc(w.date || '') + '</td><td>' + esc(w.reason || '') + '</td></tr>';
+    }
+    html += '</tbody></table>';
+  }
+  html += '<div class="reason"><b>PubPeer:</b> ' + (pp.flagged_count || 0) + ' flagged of ' + (pp.works_scanned || 0) + ' scanned works</div>';
+  if (pp.flagged_works && pp.flagged_works.length) {
+    html += '<ul>';
+    for (const f of pp.flagged_works) {
+      html += '<li><span class="doi">' + esc(f.doi) + '</span> — ' + f.total_comments + ' comments' + (f.url ? ' (<a href="' + esc(f.url) + '" target="_blank" rel="noopener">view</a>)' : '') + '</li>';
+    }
+    html += '</ul>';
+  }
+  html += '</div>';
+  res.innerHTML = html;
+}
+
+function loadWorks() {
+  return fetch('/api/works')
+    .then(r => { if (!r.ok) throw new Error('api'); return r.json(); })
+    .catch(() => fetch('../data/index.json').then(r => r.json()));
+}
+
+loadWorks()
+  .then(d => { WORKS = d.works || []; DATA_META = d; renderAll(); })
+  .catch(() => {
+    document.getElementById('results').innerHTML = '<div class="card empty">Could not load the works index. Run <code>python build.py</code> (file://) or check /api/works (server).</div>';
+  });
+
+document.getElementById('q').addEventListener('keydown', e => { if (e.key === 'Enter') runSearch(); });
+document.getElementById('aname').addEventListener('keydown', e => { if (e.key === 'Enter') runAuthorSearch(); });
+document.getElementById('aaff').addEventListener('keydown', e => { if (e.key === 'Enter') runAuthorSearch(); });
+</script>
+</body>
+</html>

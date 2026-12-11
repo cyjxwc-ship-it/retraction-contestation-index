@@ -1,0 +1,52 @@
+name: Update Retraction Watch data
+on:
+  schedule:
+    - cron: '0 2 * * *'   # daily 02:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write          # allow cleaning up old workflow runs
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Download latest Retraction Watch CSV
+        run: |
+          mkdir -p cache
+          curl -fsSL "https://gitlab.com/crossref/retraction-watch-data/-/raw/main/retraction_watch.csv" -o cache/retraction_watch.csv
+          ls -lh cache/retraction_watch.csv
+
+      - name: Rebuild compact index
+        run: python preprocess.py
+
+      - name: Commit and push if changed (amend to avoid history growth)
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git diff --quiet data/rw_index.json.gz; then
+            echo "NO_CHANGE: retraction data unchanged"
+          elif git log -1 --pretty=%s | grep -q "^chore: refresh Retraction Watch data"; then
+            git add data/rw_index.json.gz
+            git commit --amend -m "chore: refresh Retraction Watch data ($(date -u +%Y-%m-%d))"
+            git push --force
+          else
+            git add data/rw_index.json.gz
+            git commit -m "chore: refresh Retraction Watch data ($(date -u +%Y-%m-%d))"
+            git push
+          fi
+
+      - name: Clean up old workflow runs (keep latest 7)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          WF=$(gh api repos/${{ github.repository }}/actions/workflows --jq '.workflows[] | select(.name == "Update Retraction Watch data") | .id')
+          gh api "repos/${{ github.repository }}/actions/workflows/$WF/runs?per_page=100" --jq '.workflow_runs[].id' \
+            | tail -n +8 \
+            | while read id; do gh api -X DELETE "repos/${{ github.repository }}/actions/runs/$id" --silent || true; done

@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RCI · 学术诚信查询</title>
+<style>
+  :root {
+    --green: #0c6b58;
+    --green-dark: #0a5647;
+    --green-light: #1a8a70;
+    --green-50: #e9f4f0;
+    --green-100: #d5ebe3;
+    --bg: #ffffff;
+    --bg-soft: #f6f8f7;
+    --text: #14201c;
+    --text-2: #41524c;
+    --muted: #71807a;
+    --border: #e4e9e7;
+    --red: #b3261e;
+    --red-bg: #fdecea;
+    --amber: #9a6700;
+    --amber-bg: #fff8e1;
+    --blue: #1a56db;
+    --blue-bg: #eaf1fe;
+    --shadow-sm: 0 1px 2px rgba(16,32,27,0.05);
+    --shadow-md: 0 4px 16px rgba(16,32,27,0.08);
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    background: var(--bg-soft);
+    color: var(--text);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ── Top nav ── */
+  .topnav {
+    position: sticky; top: 0; z-index: 50;
+    background: #fff; border-bottom: 1px solid var(--border);
+    box-shadow: var(--shadow-sm);
+  }
+  .nav-inner {
+    max-width: 1080px; margin: 0 auto; padding: 12px 20px;
+    display: flex; align-items: center; gap: 20px; flex-wrap: wrap;
+  }
+  .brand { display: flex; align-items: baseline; gap: 8px; text-decoration: none; flex-shrink: 0; }
+  .brand .logo { font-size: 22px; font-weight: 800; color: var(--green); letter-spacing: -0.5px; }
+  .brand .sub { font-size: 12px; color: var(--muted); font-weight: 500; }
+
+  /* ── Search ── */
+  .search { flex: 1; min-width: 320px; display: flex; align-items: center; background: #fff; border: 1.5px solid var(--border); border-radius: 999px; padding: 4px 4px 4px 16px; transition: border-color .15s, box-shadow .15s; }
+  .search:focus-within { border-color: var(--green); box-shadow: 0 0 0 4px var(--green-100); }
+  .search svg { flex-shrink: 0; color: var(--muted); }
+  .search .seg { display: flex; margin-left: 10px; background: var(--bg-soft); border-radius: 999px; padding: 2px; flex-shrink: 0; }
+  .search .seg button { border: none; background: transparent; padding: 6px 14px; font-size: 13px; font-weight: 600; color: var(--text-2); border-radius: 999px; cursor: pointer; transition: all .15s; }
+  .search .seg button.active { background: #fff; color: var(--green); box-shadow: var(--shadow-sm); }
+  .search input { flex: 1; border: none; outline: none; padding: 9px 12px; font-size: 15px; color: var(--text); background: transparent; min-width: 0; }
+  .search input::placeholder { color: var(--muted); }
+  .search textarea { flex: 1; border: none; outline: none; padding: 9px 12px; font-size: 15px; color: var(--text); background: transparent; min-width: 0; resize: vertical; font-family: inherit; line-height: 1.5; }
+  .search textarea::placeholder { color: var(--muted); }
+  .search .go { border: none; background: var(--green); color: #fff; font-size: 14px; font-weight: 600; padding: 9px 22px; border-radius: 999px; cursor: pointer; transition: background .15s; flex-shrink: 0; }
+  .search .go:hover { background: var(--green-dark); }
+
+  /* ── Hero (empty state) ── */
+  .hero { text-align: center; padding: 72px 20px 40px; }
+  .hero h1 { font-size: 30px; font-weight: 800; color: var(--text); letter-spacing: -0.5px; margin-bottom: 8px; }
+  .hero p { color: var(--muted); font-size: 15px; margin-bottom: 28px; }
+  .hero .search { max-width: 640px; margin: 0 auto; }
+  .hero .hint { margin-top: 18px; font-size: 13px; color: var(--muted); }
+  .hero .hint code { background: var(--green-50); color: var(--green-dark); padding: 2px 7px; border-radius: 6px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+
+  /* ── Main results ── */
+  main { max-width: 1080px; margin: 0 auto; padding: 24px 20px 64px; }
+  .card {
+    background: #fff; border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 24px 26px; margin-bottom: 20px; box-shadow: var(--shadow-sm);
+  }
+  .card h2 {
+    font-size: 16px; font-weight: 700; color: var(--green-dark);
+    padding-bottom: 12px; margin-bottom: 16px; border-bottom: 2px solid var(--green-100);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .card h2 .ico { color: var(--green); }
+
+  /* entity header */
+  .entity-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 4px; }
+  .entity-head .tag { font-size: 12px; font-weight: 700; color: var(--green); background: var(--green-50); padding: 4px 12px; border-radius: 999px; letter-spacing: 0.3px; }
+  .entity-head .val { font-size: 15px; color: var(--text-2); word-break: break-all; }
+  .entity-head .val.mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--green-dark); }
+
+  /* badges */
+  .badge { display: inline-block; font-size: 12px; font-weight: 600; padding: 3px 11px; border-radius: 999px; vertical-align: middle; line-height: 1.5; }
+  .badge-retraction { background: var(--red-bg); color: var(--red); }
+  .badge-eoc { background: var(--amber-bg); color: var(--amber); }
+  .badge-correction { background: var(--blue-bg); color: var(--blue); }
+  .badge-clean { background: #e6f7ee; color: #188a4e; }
+  .badge-neutral { background: var(--bg-soft); color: var(--muted); }
+
+  /* title + authors */
+  .paper-title { font-size: 18px; font-weight: 700; line-height: 1.45; color: var(--text); margin: 10px 0 8px; letter-spacing: -0.2px; }
+  .authors-line { font-size: 14px; color: var(--text-2); line-height: 1.8; }
+  .authors-line .lbl { color: var(--muted); font-size: 12px; margin-right: 6px; text-transform: uppercase; letter-spacing: 0.4px; }
+  .authors-line a { color: var(--green-light); text-decoration: none; }
+  .authors-line a:hover { text-decoration: underline; }
+  mark.match { background: #ffe58a; color: #7a4d00; padding: 0 4px; border-radius: 4px; font-weight: 700; }
+
+  /* metadata grid */
+  .meta-grid { display: grid; grid-template-columns: 110px 1fr; row-gap: 9px; column-gap: 14px; margin-top: 14px; font-size: 14px; }
+  .meta-grid dt { color: var(--muted); }
+  .meta-grid dd { color: var(--text-2); word-break: break-word; }
+  .doi-link { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--green-light); text-decoration: none; }
+  .doi-link:hover { text-decoration: underline; }
+
+  /* stat cards */
+  .stat-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 12px; margin-bottom: 18px; }
+  .stat { background: var(--bg-soft); border: 1px solid var(--border); border-radius: 10px; padding: 16px 10px; text-align: center; }
+  .stat .num { font-size: 26px; font-weight: 800; color: var(--green); letter-spacing: -0.5px; }
+  .stat .lbl { font-size: 12px; color: var(--muted); margin-top: 3px; }
+
+  /* work items (author) */
+  .work-item { padding: 16px 0; border-bottom: 1px solid var(--border); }
+  .work-item:last-child { border-bottom: none; }
+  .work-item .wt { font-size: 16px; font-weight: 650; line-height: 1.5; color: var(--text); margin-bottom: 6px; }
+  .work-item .meta { font-size: 13px; color: var(--muted); margin-top: 3px; }
+
+  /* comments */
+  .comment { border: 1px solid var(--border); border-left: 4px solid var(--green-light); border-radius: 8px; padding: 14px 16px; margin-bottom: 12px; background: #fff; }
+  .comment-head { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 13px; color: var(--muted); margin-bottom: 8px; }
+  .comment-head .who { font-weight: 700; color: var(--green-dark); }
+  .role-author { background: var(--red-bg); color: var(--red); font-size: 11px; font-weight: 700; padding: 1px 8px; border-radius: 999px; }
+  .comment p { font-size: 14px; color: var(--text-2); margin: 0 0 8px; }
+  .comment p:last-child { margin-bottom: 0; }
+  .comment code { background: var(--bg-soft); padding: 1px 5px; border-radius: 4px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; }
+  .comment strong { font-weight: 700; }
+  .comment em { font-style: italic; }
+  .comment a { word-break: break-all; }
+
+  /* disambiguation */
+  .disamb { background: var(--amber-bg); border: 1px solid #f2d873; border-radius: 10px; padding: 14px 18px; margin-bottom: 18px; font-size: 14px; }
+  .disamb .lbl { font-weight: 800; color: var(--amber); }
+  .disamb ul { margin: 8px 0 0 18px; color: var(--text-2); }
+  .disamb li { margin-bottom: 4px; }
+
+  /* loading / empty / error */
+  .loading, .empty { text-align: center; color: var(--muted); padding: 48px 0; font-size: 14px; }
+  .spinner { display: inline-block; width: 22px; height: 22px; border: 3px solid var(--green-100); border-top-color: var(--green); border-radius: 50%; animation: spin .8s linear infinite; vertical-align: -5px; margin-right: 10px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .error { background: var(--red-bg); color: var(--red); padding: 14px 18px; border-radius: 10px; margin-bottom: 16px; font-size: 14px; }
+  .section-note { font-size: 13px; color: var(--muted); margin-top: 4px; }
+  .pill-link { display: inline-block; color: var(--green-light); text-decoration: none; font-size: 13px; }
+  .pill-link:hover { text-decoration: underline; }
+  /* batch results */
+  .batch-list { display: flex; flex-direction: column; gap: 12px; }
+  .batch-item { border: 1px solid var(--border); border-radius: 10px; padding: 16px 18px; }
+  .batch-item-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+  .bt-name { font-size: 16px; font-weight: 700; color: var(--text); }
+  .batch-item-stats { display: flex; flex-wrap: wrap; gap: 8px; }
+  .bs { font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; }
+  .bs-retract { background: var(--red-bg); color: var(--red); }
+  .bs-eoc { background: var(--amber-bg); color: var(--amber); }
+  .bs-corr { background: var(--blue-bg); color: var(--blue); }
+  .bs-pp { background: var(--green-50); color: var(--green-dark); }
+  .batch-details { margin-top: 12px; }
+  .batch-details summary { cursor: pointer; color: var(--green-light); font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+  .batch-details .work-item { border-top: 1px solid var(--border); }
+
+  a { color: var(--green-light); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+</style>
+<script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body>
+  <nav class="topnav">
+    <div class="nav-inner">
+      <a class="brand" href="/">
+        <span class="logo">RCI</span>
+        <span class="sub">学术诚信查询 · 撤稿 &amp; PubPeer</span>
+      </a>
+      <div class="search" id="search">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <div class="seg">
+          <button type="button" data-type="doi" class="active">论文 DOI</button>
+          <button type="button" data-type="author">作者</button>
+          <button type="button" data-type="batch">批量作者</button>
+        </div>
+        <input id="search-input" placeholder="输入 DOI 或作者姓名…" autocomplete="off">
+        <textarea id="batch-input" placeholder="每行一个学者姓名，可一次粘贴多人" rows="3" autocomplete="off" style="display:none;"></textarea>
+        <button class="go" id="search-btn">搜索</button>
+      </div>
+    </div>
+  </nav>
+
+  <div id="hero" class="hero">
+    <h1>查询学术不端与争议</h1>
+    <p>聚合 Retraction Watch 撤稿记录 与 PubPeer 评论，一键核查论文或作者</p>
+    <div class="hint">示例 DOI：<code>10.1016/S0140-6736(20)31180-6</code>　·　作者：<code>Nurul Nadia Rudi</code>　·　或切到「批量作者」一次查多人</div>
+  </div>
+
+  <main id="result"></main>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const resultEl = $('#result');
+const heroEl = $('#hero');
+let searchType = 'doi';
+
+function esc(s) {
+  return String(s ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function natureBadge(nature) {
+  const n = (nature || '').toLowerCase();
+  if (n.includes('retraction')) return '<span class="badge badge-retraction">撤稿</span>';
+  if (n.includes('concern')) return '<span class="badge badge-eoc">关注</span>';
+  if (n.includes('correction')) return '<span class="badge badge-correction">更正</span>';
+  return '<span class="badge badge-neutral">' + esc(nature || '—') + '</span>';
+}
+function renderAuthors(authorsStr, surname, given) {
+  if (!authorsStr) return '—';
+  return String(authorsStr).split(';').map(s => s.trim()).filter(Boolean).map(a => {
+    const low = a.toLowerCase();
+    const isMatch = surname && low.includes(surname) && (!given || low.includes(given));
+    return isMatch ? '<mark class="match">' + esc(a) + '</mark>' : esc(a);
+  }).join(' · ');
+}
+
+function mdToHtml(md) {
+  let s = esc(String(md || ''));
+  s = s.replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+  s = s.replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
+  s = s.replace(/`([^`]+)`/g, '<code>$1</code>');
+  s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+  s = s.replace(/(^|[^*])\*([^*\n]+)\*/g, '$1<em>$2</em>');
+  s = s.split(/\n{2,}/).map(p => '<p>' + p.replace(/\n/g, '<br>') + '</p>').join('');
+  return s;
+}
+
+function roleBadge(role, isAuthorResponse) {
+  if (isAuthorResponse) return '<span class="role-author">作者回应</span>';
+  const r = (role || '').toLowerCase();
+  if (r === 'author') return '<span class="role-author">作者</span>';
+  if (r === 'peer' || r === 'commenter' || r === 'unregistered') return '<span class="badge badge-clean">同行</span>';
+  if (r === 'editor') return '<span class="badge badge-correction">编辑</span>';
+  if (r === 'moderator') return '<span class="badge badge-eoc">版主</span>';
+  return role ? '<span class="badge badge-neutral">' + esc(role) + '</span>' : '';
+}
+
+function renderPubPeerWork(fw) {
+  let h = '<div class="work-item">';
+  h += '<div class="meta" style="font-size:13px;"><a class="doi-link" href="#" data-doi="' + esc(fw.doi) + '">' + esc(fw.doi) + '</a>　·　<b>' + esc(fw.total_comments ?? 0) + '</b> 条评论</div>';
+  if (fw.updates && fw.updates.length) h += '<div class="meta">更新：' + fw.updates.map(esc).join(' · ') + '</div>';
+  const cs = fw.comments || [];
+  for (const c of cs) {
+    h += '<div class="comment" style="margin-top:10px;"><div class="comment-head">';
+    if (c.number != null) h += '<span class="who">#' + esc(c.number) + '</span>';
+    h += '<span class="who">' + esc(c.author || '匿名') + '</span>';
+    h += roleBadge(c.role, c.is_author_response);
+    if (c.date) h += '<span>' + esc(c.date) + '</span>';
+    if (c.upvotes > 0) h += '<span style="margin-left:auto;color:var(--green);font-weight:700;">▲ ' + esc(c.upvotes) + '</span>';
+    h += '</div>' + mdToHtml(c.text) + '</div>';
+  }
+  if (!cs.length && (fw.total_comments ?? 0) > 0) {
+    h += '<div class="meta" style="color:var(--muted);">评论较多，点击 DOI 查看全文</div>';
+  }
+  h += '</div>';
+  return h;
+}
+
+function loading(msg) { resultEl.innerHTML = '<div class="loading"><span class="spinner"></span>' + esc(msg || '查询中…') + '</div>'; }
+function error(msg) { resultEl.innerHTML = '<div class="error">' + esc(msg) + '</div>'; }
+
+async function doSearch(q, type) {
+  q = (q || '').trim();
+  if (!q) { error('请输入 DOI 或作者姓名'); return; }
+  heroEl.style.display = 'none';
+  loading();
+  try {
+    if (type === 'doi') {
+      const r = await fetch('/api/work?doi=' + encodeURIComponent(q));
+      renderWork(await r.json());
+    } else {
+      const r = await fetch('/api/author?name=' + encodeURIComponent(q));
+      renderAuthor(await r.json());
+    }
+  } catch (e) { error('查询失败：' + e.message); }
+}
+
+function renderWork(d) {
+  if (d.error) { error(d.error); return; }
+  const rw = d.retraction || null;
+  const pp = d.pubpeer || {};
+  let h = '';
+
+  h += '<div class="card"><div class="entity-head"><span class="tag">论文</span><span class="val mono">' + esc(d.doi || '') + '</span></div></div>';
+
+  h += '<div class="card"><h2><span class="ico">▤</span>撤稿记录 · Retraction Watch</h2>';
+  if (rw) {
+    h += '<div>' + natureBadge(rw.nature) + '</div>';
+    h += '<div class="paper-title">' + esc(rw.title || '（无标题）') + '</div>';
+    h += '<div class="authors-line"><span class="lbl">Authors</span>' + renderAuthors(rw.authors, '', '') + '</div>';
+    h += '<dl class="meta-grid">';
+    h += '<dt>撤稿类型</dt><dd>' + esc(rw.nature || '—') + '</dd>';
+    h += '<dt>撤稿原因</dt><dd>' + esc(rw.reason || '—') + '</dd>';
+    h += '<dt>撤稿日期</dt><dd>' + esc(rw.date || '—') + '</dd>';
+    h += '<dt>期刊</dt><dd>' + esc(rw.journal || '—') + '</dd>';
+    h += '<dt>机构</dt><dd>' + esc(rw.institution || '—') + '</dd>';
+    h += '</dl>';
+  } else {
+    h += '<div class="empty">该 DOI 未在撤稿数据库中命中</div>';
+  }
+  h += '</div>';
+
+  h += '<div class="card"><h2><span class="ico">💬</span>PubPeer 评论</h2>';
+  if (pp.found) {
+    h += '<div class="stat-row">';
+    h += '<div class="stat"><div class="num">' + esc(pp.total_comments ?? 0) + '</div><div class="lbl">评论总数</div></div>';
+    h += '<div class="stat"><div class="num">' + esc((pp.comments || []).length) + '</div><div class="lbl">已提取全文</div></div>';
+    if (pp.author_responded) h += '<div class="stat"><div class="num">✓</div><div class="lbl">作者已回应</div></div>';
+    h += '</div>';
+    if (pp.url) h += '<div class="section-note" style="margin-bottom:14px;">来源：<a href="' + esc(pp.url) + '" target="_blank" rel="noopener">' + esc(pp.url) + '</a></div>';
+    const cs = pp.comments || [];
+    if (cs.length) {
+      for (const c of cs) {
+        h += '<div class="comment"><div class="comment-head">';
+        if (c.number != null) h += '<span class="who">#' + esc(c.number) + '</span>';
+        h += '<span class="who">' + esc(c.author || '匿名') + '</span>';
+        h += roleBadge(c.role, c.is_author_response);
+        if (c.date) h += '<span>' + esc(c.date) + '</span>';
+        if (c.upvotes > 0) h += '<span style="margin-left:auto;color:var(--green);font-weight:700;">▲ ' + esc(c.upvotes) + '</span>';
+        h += '</div>' + mdToHtml(c.text) + '</div>';
+      }
+    } else {
+      h += '<div class="empty">有 ' + esc(pp.total_comments) + ' 条评论，但暂未提取到正文</div>';
+    }
+  } else {
+    h += '<div class="empty">PubPeer 上未找到该论文的评论记录</div>';
+  }
+  h += '</div>';
+  resultEl.innerHTML = h;
+}
+
+function renderAuthor(d) {
+  if (d.error) { error(d.error); return; }
+  const name = d.name || '';
+  const rw = d.retraction_watch || {};
+  const pp = d.pubpeer || {};
+  const surname = d.matched_surname || '';
+  const given = d.matched_given || '';
+  const disamb = d.disambiguation || {};
+  let h = '';
+
+  h += '<div class="card"><div class="entity-head"><span class="tag">作者</span><span class="val">' + esc(name) + '</span></div>';
+  h += '<div class="section-note">' + esc((d.identity && d.identity.note) || '') + '</div></div>';
+
+  if (disamb.needed) {
+    h += '<div class="disamb"><span class="lbl">⚠️ 需要消歧</span>　' + esc(disamb.note || '') + '<ul>';
+    if ((disamb.matched_name_variants || []).length) h += '<li><b>署名变体：</b>' + disamb.matched_name_variants.map(esc).join(' · ') + '</li>';
+    if ((disamb.distinct_institutions || []).length) h += '<li><b>涉及机构：</b>' + disamb.distinct_institutions.map(esc).join(' · ') + '</li>';
+    h += '</ul></div>';
+  }
+
+  h += '<div class="card"><h2><span class="ico">▤</span>撤稿记录 · Retraction Watch</h2>';
+  h += '<div class="stat-row">';
+  h += '<div class="stat"><div class="num">' + esc(rw.retraction_count ?? 0) + '</div><div class="lbl">撤稿</div></div>';
+  h += '<div class="stat"><div class="num">' + esc(rw.expression_of_concern_count ?? 0) + '</div><div class="lbl">关注</div></div>';
+  h += '<div class="stat"><div class="num">' + esc(rw.correction_count ?? 0) + '</div><div class="lbl">更正</div></div>';
+  h += '<div class="stat"><div class="num">' + esc(rw.matched_records ?? 0) + '</div><div class="lbl">命中记录</div></div>';
+  h += '</div>';
+  const works = rw.works || [];
+  if (works.length) {
+    for (const w of works) {
+      h += '<div class="work-item"><div class="wt">' + esc(w.title || '（无标题）') + '　' + natureBadge(w.nature) + '</div>';
+      h += '<div class="authors-line"><span class="lbl">Authors</span>' + renderAuthors(w.authors, surname, given) + '</div>';
+      if (w.institution) h += '<div class="meta"><span style="color:var(--muted);">机构：</span>' + esc(w.institution) + '</div>';
+      h += '<div class="meta"><a class="doi-link" href="#" data-doi="' + esc(w.doi) + '">' + esc(w.doi) + '</a>　·　' + esc(w.journal || '') + (w.date ? '　·　' + esc(w.date) : '') + '</div>';
+      if (w.reason) h += '<div class="meta">原因：' + esc(w.reason) + '</div>';
+      h += '</div>';
+    }
+  } else {
+    h += '<div class="empty">未在撤稿数据库中命中该姓名</div>';
+  }
+  h += '</div>';
+
+  h += '<div class="card"><h2><span class="ico">💬</span>PubPeer 评论</h2>';
+  const flagged = pp.flagged_works || [];
+  if (flagged.length) {
+    for (const f of flagged) {
+      h += renderPubPeerWork(f);
+    }
+  } else {
+    h += '<div class="empty">PubPeer 上未找到该作者名下论文的评论</div>';
+  }
+  h += '</div>';
+
+  resultEl.innerHTML = h;
+  resultEl.querySelectorAll('a[data-doi]').forEach(a => {
+    a.addEventListener('click', (e) => { e.preventDefault(); doSearch(a.dataset.doi, 'doi'); });
+  });
+}
+
+function setMode(mode) {
+  searchType = mode;
+  const isBatch = mode === 'batch';
+  $('#search-input').style.display = isBatch ? 'none' : '';
+  $('#batch-input').style.display = isBatch ? '' : 'none';
+  $('#search-btn').textContent = isBatch ? '批量检索' : '搜索';
+  $('#search-input').placeholder = mode === 'doi' ? '输入 DOI…' : '输入作者姓名…';
+}
+
+function bindSearch() {
+  const segs = document.querySelectorAll('.seg button');
+  segs.forEach(b => b.addEventListener('click', () => {
+    segs.forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+    setMode(b.dataset.type);
+  }));
+  $('#search-btn').addEventListener('click', () => {
+    if (searchType === 'batch') doBatchSearch($('#batch-input').value);
+    else doSearch($('#search-input').value, searchType);
+  });
+  $('#search-input').addEventListener('keydown', (e) => { if (e.key === 'Enter' && searchType !== 'batch') doSearch($('#search-input').value, searchType); });
+  $('#batch-input').addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.ctrlKey) doBatchSearch($('#batch-input').value); });
+}
+
+async function doBatchSearch(text) {
+  const names = String(text || '').split('\n').map(s => s.trim()).filter(Boolean);
+  if (!names.length) { error('请输入至少一个学者姓名（每行一个）'); return; }
+  heroEl.style.display = 'none';
+  loading('正在分段检索 ' + names.length + ' 位学者…（后台按批次查询，稍等）');
+  try {
+    const r = await fetch('/api/authors?names=' + encodeURIComponent(names.join('|')));
+    renderBatch(await r.json());
+  } catch (e) { error('批量检索失败：' + e.message); }
+}
+
+function renderBatch(d) {
+  const results = d.results || [];
+  let h = '';
+  h += '<div class="card"><h2><span class="ico">👥</span>批量检索结果 · ' + esc(results.length) + ' 位学者</h2>';
+  h += '<div class="batch-list">';
+  for (const a of results) {
+    const rw = a.retraction_watch || {};
+    const pp = a.pubpeer || {};
+    const disamb = a.disambiguation || {};
+    h += '<div class="batch-item">';
+    h += '<div class="batch-item-head"><span class="bt-name">' + esc(a.name || '') + '</span>';
+    if (disamb.needed) h += '<span class="badge badge-eoc">需消歧</span>';
+    h += '</div>';
+    h += '<div class="batch-item-stats">';
+    h += '<span class="bs bs-retract">撤稿 ' + esc(rw.retraction_count ?? 0) + '</span>';
+    h += '<span class="bs bs-eoc">关注 ' + esc(rw.expression_of_concern_count ?? 0) + '</span>';
+    h += '<span class="bs bs-corr">更正 ' + esc(rw.correction_count ?? 0) + '</span>';
+    h += '<span class="bs bs-pp">PubPeer 标记 ' + esc(pp.flagged_count ?? 0) + '</span>';
+    h += '</div>';
+    const works = rw.works || [];
+    const flagged = pp.flagged_works || [];
+    if (works.length) {
+      h += '<details class="batch-details"><summary>撤稿记录 · ' + esc(works.length) + ' 条</summary>';
+      for (const w of works) {
+        h += '<div class="work-item"><div class="wt">' + esc(w.title || '（无标题）') + '　' + natureBadge(w.nature) + '</div>';
+        h += '<div class="authors-line"><span class="lbl">Authors</span>' + renderAuthors(w.authors, a.matched_surname, a.matched_given) + '</div>';
+        if (w.institution) h += '<div class="meta">机构：' + esc(w.institution) + '</div>';
+        h += '<div class="meta"><a class="doi-link" href="#" data-doi="' + esc(w.doi) + '">' + esc(w.doi) + '</a>　·　' + esc(w.journal || '') + (w.date ? '　·　' + esc(w.date) : '') + '</div>';
+        if (w.reason) h += '<div class="meta">原因：' + esc(w.reason) + '</div>';
+        h += '</div>';
+      }
+      h += '</details>';
+    } else {
+      h += '<div class="meta" style="color:var(--muted);">未在撤稿数据库中命中</div>';
+    }
+    if (flagged.length) {
+      h += '<details class="batch-details"><summary>PubPeer 评论 · ' + esc(flagged.length) + ' 篇</summary>';
+      for (const f of flagged) {
+        h += renderPubPeerWork(f);
+      }
+      h += '</details>';
+    }
+    h += '</div>';
+  }
+  h += '</div></div>';
+  resultEl.innerHTML = h;
+  resultEl.querySelectorAll('a[data-doi]').forEach(a => {
+    a.addEventListener('click', (e) => { e.preventDefault(); doSearch(a.dataset.doi, 'doi'); });
+  });
+}
+
+bindSearch();
+</script>
+</body>
+</html>

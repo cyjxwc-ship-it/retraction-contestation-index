@@ -1,0 +1,32 @@
+name: test-pubpeer-cloud
+on: push
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          python - <<'EOF'
+          import json, re, urllib.request
+          DOI = "10.1016/S0140-6736(20)31180-6"
+          KEY = "1398b6d15b1d3f1b0d1c4b9e0d0d1c4b"
+          def post(u, p):
+              q = urllib.request.Request(u, data=json.dumps(p).encode(), headers={"Content-Type": "application/json", "User-Agent": "RCI/0.1"})
+              return json.loads(urllib.request.urlopen(q, timeout=60).read().decode())
+          try:
+              b = post("https://pubpeer.com/v3/publications?devkey=" + KEY, {"dois": [DOI]})
+              fb = b.get("feedbacks", [])
+              print("BATCH_OK", len(fb))
+              if fb:
+                  url = fb[0].get("url")
+                  pg = urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "RCI/0.1"}), timeout=60).read().decode()
+                  m = re.search(r'<script[^>]*type="application/json"[^>]*>(.*?)</script>', pg, re.S)
+                  print("PAGE_OK", bool(m))
+                  print("RESULT_SUCCESS")
+              else:
+                  print("RESULT_NO_FEEDBACKS")
+          except Exception as e:
+              print("RESULT_FAILURE", repr(e))
+          EOF

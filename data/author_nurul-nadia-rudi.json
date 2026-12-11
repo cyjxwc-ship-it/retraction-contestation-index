@@ -1,0 +1,68 @@
+{
+  "schema_version": "0.1",
+  "entity": "author",
+  "name": "Nurul Nadia Rudi",
+  "affiliation_hint": "Universiti Tun Hussein Onn Malaysia",
+  "identity": {
+    "confidence": "high",
+    "openalex_disambiguated": true,
+    "note": "Disambiguated against OpenAlex; name-matched against Retraction Watch. Verify at the paper level before acting."
+  },
+  "openalex": {
+    "openalex_id": "https://openalex.org/A5090856988",
+    "orcid": null,
+    "h_index": 3,
+    "works_count": 6,
+    "cited_by_count": 198,
+    "topics": [
+      "Adsorption and biosorption for pollutant removal",
+      "Environmental remediation with nanomaterials",
+      "Heavy Metal Pollution Remediation",
+      "Thermochemical Biomass Conversion Processes",
+      "Biofuel production and bioconversion"
+    ],
+    "last_known_institutions": [
+      "Tun Hussein Onn University of Malaysia"
+    ]
+  },
+  "retraction_watch": {
+    "matched_records": 2,
+    "retraction_count": 2,
+    "expression_of_concern_count": 0,
+    "correction_count": 0,
+    "works": [
+      {
+        "doi": "10.1016/j.heliyon.2020.e05049",
+        "journal": "Heliyon",
+        "nature": "Retraction",
+        "reason": "Concerns/Issues about Authorship/Affiliation;Investigation by Journal/Publisher;Objections by Author(s);",
+        "date": "9/9/2025 0:00",
+        "institution": "Department of Civil Engineering Technology, Faculty of Civil Engineering Technology, Universiti Tun Hussein Onn Malaysia, Pagoh Education Hub, 84600, Pagoh, Muar, Johor, Malaysia; Advanced Technology Centre, Faculty of Engineering Technology, Universiti Tun Hussein Onn Malaysia, Pagoh Education Hub, 84600, Pagoh, Muar, Johor, Malaysia; Department of Production and Operation Management, Faculty of Technology Management and Business, Universiti Tun Hussein Onn Malaysia, 86400, Parit Raja, Batu Pahat, Johor, Malaysia; Department of Chemical Engineering, Faculty of Engineering Technology, Universiti Tun Hussein Onn Malaysia, Pagoh Education Hub, 84600, Pagoh, Muar, Johor, Malaysia;"
+      },
+      {
+        "doi": "10.1155/2022/9581367",
+        "journal": "Journal of Function Spaces",
+        "nature": "Retraction",
+        "reason": "Concerns/Issues about Data;Concerns/Issues about Referencing/Attributions;Concerns/Issues about Peer Review;Investigation by Journal/Publisher;Investigation by Third Party;Unreliable Results and/or Conclusions;",
+        "date": "9/20/2023 0:00",
+        "institution": "Department of Community Health, Faculty of Medicine, National University of Malaysia Jalan Yaacob Latif, Bandar Tun Razak, 56000 Cheras, Kuala Lumpur, Malaysia; Seremban District Health Office, Ministry of Health Malaysia, Jalan Lee Sam, Bandar Seremban, 70590, Seremban, Negeri Sembilan, Malaysia; General Hospital of Malacca, Ministry of Health Malaysia, Jalan Mufti Haji Khalil, 75400 Melaka, Malaysia; Department of Community Health, Universiti Putra Malaysia, 43400 UPM Serdang, Selangor, Malaysia; Department of Public Health Medicine, Faculty of Medicine and Health Sciences, Universiti Malaysia Sabah, 88400 Kota Kinabalu, Sabah, Malaysia"
+      }
+    ]
+  },
+  "pubpeer": {
+    "scanned": true,
+    "works_scanned": 6,
+    "flagged_works": [],
+    "flagged_count": 0
+  },
+  "openalex_works": {
+    "scanned_works": 4,
+    "retracted_works": 0,
+    "retracted_dois": []
+  },
+  "h_index": {
+    "h_index": 3,
+    "source": "OpenAlex"
+  },
+  "as_of": "2026-12-08"
+}
