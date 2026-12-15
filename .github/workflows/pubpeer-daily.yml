@@ -1,0 +1,27 @@
+name: Daily PubPeer snapshot
+on:
+  schedule:
+    - cron: '17 0 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: daily-pubpeer
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate and import authorized export
+        env:
+          RCI_PUBPEER_EXPORT_URL: ${{ secrets.RCI_PUBPEER_EXPORT_URL }}
+          RCI_PUBPEER_EXPORT_TOKEN: ${{ secrets.RCI_PUBPEER_EXPORT_TOKEN }}
+        run: python3 refresh_pubpeer.py
+      - name: Publish only changed snapshots
+        run: |
+          git diff --quiet -- data/pubpeer_daily.json && exit 0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add data/pubpeer_daily.json
+          git commit -m 'chore: update PubPeer snapshot'
+          git push
