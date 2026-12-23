@@ -1,0 +1,74 @@
+{
+  "schema_version": "0.1",
+  "index": "Retraction & Contestation Index (RCI)",
+  "as_of": "2026-12-08",
+  "notes": "Hand-verified anchor records demonstrating the schema, including real PubPeer signals fetched from the PubPeer v3 batch endpoint on 2026-12-08. `comment_excerpts` is empty here (best-effort page parse is done by build.py at scale); `null` never means 'clean'.",
+  "works": [
+    {
+      "doi": "10.1016/S0140-6736(97)11096-0",
+      "work": {
+        "title": "Ileal-lymphoid-nodular hyperplasia, non-specific colitis, and pervasive developmental disorder in children",
+        "title_retraction_prefixed": true,
+        "venue": "The Lancet",
+        "year": 1998,
+        "identifiers": { "openalex": null, "pubmed": null }
+      },
+      "signals": {
+        "retraction": {
+          "is_retracted": true,
+          "type": "retraction",
+          "reason": null,
+          "date": null,
+          "notices": ["OpenAlex is_retracted=True"],
+          "source": ["OpenAlex"],
+          "source_url": "https://api.openalex.org/works/doi:10.1016/S0140-6736(97)11096-0",
+          "as_of": "2026-12-08",
+          "confidence": "high"
+        },
+        "pubpeer": {
+          "scanned": true,
+          "total_comments": 9,
+          "url": "https://pubpeer.com/publications/CF52AD098D3AC462697D50B97B3105",
+          "updates": ["CORRECTED", "EXPRESSION OF CONCERN", "RETRACTED"],
+          "last_commented_at": "2018-05-29 00:00:00",
+          "author_responded": null,
+          "comment_excerpts": []
+        },
+        "citation_contamination": null
+      }
+    },
+    {
+      "doi": "10.1016/S0140-6736(20)31180-6",
+      "work": {
+        "title": "Hydroxychloroquine or chloroquine with or without a macrolide for treatment of COVID-19: a multinational registry analysis",
+        "title_retraction_prefixed": true,
+        "venue": "The Lancet",
+        "year": 2020,
+        "identifiers": { "openalex": null, "pubmed": null }
+      },
+      "signals": {
+        "retraction": {
+          "is_retracted": true,
+          "type": "retraction",
+          "reason": null,
+          "date": null,
+          "notices": ["Retraction", "Retraction", "Retraction", "Retraction", "OpenAlex is_retracted=True"],
+          "source": ["Crossref", "OpenAlex"],
+          "source_url": "https://api.openalex.org/works/doi:10.1016/S0140-6736(20)31180-6",
+          "as_of": "2026-12-08",
+          "confidence": "high"
+        },
+        "pubpeer": {
+          "scanned": true,
+          "total_comments": 34,
+          "url": "https://pubpeer.com/publications/71DA593B9943638F1ADE6F80696914",
+          "updates": ["CORRECTED", "ERRATUM", "EXPRESSION OF CONCERN", "RETRACTED"],
+          "last_commented_at": "2020-12-19 00:00:00",
+          "author_responded": null,
+          "comment_excerpts": []
+        },
+        "citation_contamination": null
+      }
+    }
+  ]
+}

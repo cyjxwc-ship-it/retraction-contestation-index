@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RCI · 学术记录检索</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@400;500;600;700&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --primary:#1E3A5F;--primary-600:#16324f;--on-primary:#fff;
+  --accent:#B45309;--accent-soft:#FBF0DE;
+  --bg:#F8FAFC;--fg:#0F172A;--card:#fff;
+  --muted:#E9EEF5;--muted-fg:#475569;--border:#CBD5E1;--border-soft:#E2E8F0;
+  --danger:#DC2626;
+  --serif:"Crimson Pro",Georgia,"Times New Roman",serif;
+  --sans:"Atkinson Hyperlegible","Segoe UI","Microsoft YaHei",system-ui,sans-serif;
+  --shadow-sm:0 1px 2px rgba(15,23,42,.05);
+  --shadow-md:0 4px 16px rgba(15,23,42,.07);
+  --shadow-lg:0 16px 40px rgba(15,23,42,.12);
+  --radius:14px;
+  --ring:0 0 0 3px rgba(30,58,95,.16);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font:400 16px/1.7 var(--sans);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+main,nav,footer,.wrap{width:min(1080px,92%);margin:auto}
+header{background:rgba(255,255,255,.86);backdrop-filter:blur(12px);border-bottom:1px solid var(--border-soft);position:sticky;top:0;z-index:50}
+nav,.row,.tabs,.field,.brand,.filters{display:flex;align-items:center;gap:12px}
+nav{height:72px;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:12px;font:600 25px/1.15 var(--serif);letter-spacing:.2px;color:var(--primary)}
+.brand span{border-left:1px solid var(--border);padding-left:14px;font:400 12.5px/1.4 var(--sans);letter-spacing:.2px;color:var(--muted-fg)}
+svg{vertical-align:middle;flex-shrink:0}
+button,a,select{cursor:pointer;color:var(--primary);text-decoration:none}
+button,select,input,textarea{font:inherit}
+button{border:0;padding:0;background:none;font-weight:600;transition:color .18s ease,background .18s ease,box-shadow .18s ease,transform .12s ease}
+button:not(:disabled):active{transform:translateY(1px)}
+a:hover{color:var(--accent)}
+:focus-visible{outline:none;box-shadow:var(--ring);border-radius:6px}
+.hero{background:linear-gradient(115deg,#ECF1F8 0%,#F5F1E8 100%);border-bottom:1px solid var(--border-soft)}
+.wrap{position:relative;padding:46px 0 34px;isolation:isolate}
+#graph{position:absolute;right:0;top:0;z-index:-1;width:42%;height:210px;opacity:.95}
+small,.meta,footer,.hint{font-size:13px;color:var(--muted-fg)}
+.kicker{font-size:12px;color:var(--accent);font-weight:700;letter-spacing:2px;text-transform:uppercase}
+h1{font:600 clamp(30px,4vw,42px)/1.22 var(--serif);letter-spacing:.2px;margin:10px 0 8px}
+p{margin:5px 0 12px}
+form{margin-top:26px;background:var(--card);padding:0 28px 20px;border-radius:var(--radius);box-shadow:var(--shadow-lg);border:1px solid var(--border-soft)}
+.tabs{gap:30px;border-bottom:1px solid var(--border-soft);margin-bottom:22px}
+.tabs button{padding:17px 0 14px;color:var(--muted-fg);border-bottom:2.5px solid transparent;display:flex;align-items:center;gap:8px;font-size:15px}
+.tabs button:hover{color:var(--fg)}
+.tabs [aria-pressed=true]{color:var(--primary);border-color:var(--primary)}
+label{flex:1;min-width:0;color:var(--muted-fg);font-size:13px;font-weight:600}
+label:first-child{flex:1.35}
+input:not([type=checkbox]),textarea,select{background:var(--card);color:var(--fg);border:1px solid var(--border);border-radius:9px;padding:12px 14px;width:100%;margin-top:6px;font-size:15px;transition:border-color .18s ease,box-shadow .18s ease}
+input:not([type=checkbox]):hover,textarea:hover,select:hover{border-color:#94A3B8}
+input:not([type=checkbox]):focus,textarea:focus,select:focus{border-color:var(--primary);box-shadow:var(--ring);outline:none}
+input::placeholder,textarea::placeholder{color:#94A3B8}
+textarea{resize:vertical;display:block;min-height:96px}
+.field{align-items:flex-end}
+.primary{background:var(--primary);border-radius:9px;color:var(--on-primary);height:50px;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 32px;box-shadow:0 2px 6px rgba(30,58,95,.24)}
+.primary:hover{background:var(--primary-600);box-shadow:0 6px 16px rgba(30,58,95,.32)}
+.hint,.options{margin-top:14px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.options label{flex:none;cursor:pointer;font-weight:400}
+input[type=checkbox]{accent-color:var(--primary);width:16px;height:16px;vertical-align:-3px}
+.hint button{font-size:13px;color:var(--primary)}
+.hint .reset{margin-left:auto;color:var(--muted-fg)}
+main{padding:34px 0 10px}
+.row,.filters{flex-wrap:wrap}
+h2{font:600 22px/1.3 var(--serif);margin:0 auto 0 0;letter-spacing:.2px}
+.filters{gap:8px;margin:16px 0}
+.filters button,select{font-size:13px;padding:7px 13px;border:1px solid var(--border);background:var(--card);border-radius:8px;color:var(--muted-fg);font-weight:600}
+.filters [aria-pressed=true]{background:var(--primary);color:var(--on-primary);border-color:var(--primary)}
+select{margin:0 0 0 auto;width:auto;color:var(--fg)}
+.list,dialog{background:var(--card);border:1px solid var(--border-soft);border-radius:var(--radius);margin-top:16px;overflow:hidden;box-shadow:var(--shadow-sm)}
+article,.empty,.batch{padding:22px 26px;overflow-wrap:anywhere}
+article+article,.batch+.batch{border-top:1px solid var(--border-soft)}
+article{transition:background .15s ease}
+article:hover{background:#FBFCFE}
+.badge,mark{border-radius:6px;padding:2px 10px;font-weight:600;font-size:12.5px;color:var(--primary);background:var(--muted);letter-spacing:.2px}
+.red{color:#9A3412;background:#FFEDD5}
+.amber{color:#92400E;background:#FEF3C7}
+.blue{color:#1E40AF;background:#DBEAFE}
+.meta{gap:10px}
+.meta time{margin-left:auto;font-variant-numeric:tabular-nums}
+h3{font:600 19px/1.45 var(--serif);margin:10px 0 7px;letter-spacing:.2px}
+h3 a{color:var(--fg)}
+h3 a:hover{color:var(--primary)}
+summary{cursor:pointer;color:var(--primary);font-weight:600;font-size:14px}
+details{margin-top:12px;font-size:14.5px}
+.detail{background:var(--bg);border:1px solid var(--border-soft);border-radius:10px;padding:17px;margin-top:11px}
+.detail b{display:block;margin:10px 0 3px;font-size:13px;font-weight:700;letter-spacing:.3px;color:var(--fg)}
+.detail button{font-weight:600;text-align:left}
+mark{font-size:inherit;padding:1px 5px;background:#FEF3C7;color:inherit;border-radius:3px}
+.discussion{white-space:pre-wrap;overflow-wrap:anywhere;max-height:440px;overflow:auto;font-size:14px;line-height:1.75}
+.discussion p{border-top:1px solid var(--border-soft);padding-top:11px}
+.batch strong{margin-right:auto}
+.pager{justify-content:center;margin-top:22px}
+.pager button{border:1px solid var(--border);background:var(--card);border-radius:8px;padding:8px 16px}
+button:disabled{color:#94A3B8;cursor:default;opacity:.55}
+footer{padding:26px 0 40px;border-top:1px solid var(--border-soft)}
+dialog{margin:auto;width:min(520px,92%);padding:28px;color:inherit;overflow:auto;border:1px solid var(--border);border-radius:16px;box-shadow:var(--shadow-lg)}
+dialog h2{font:600 22px var(--serif)}
+dialog::backdrop{background:rgba(15,23,42,.42);backdrop-filter:blur(2px)}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important;scroll-behavior:auto!important}}
+@media(max-width:760px){
+nav{height:60px}.brand span,#graph{display:none}.wrap{padding:28px 0 22px}.tabs{gap:0;justify-content:space-between}.tabs button{font-size:14px}.tabs svg{display:none}
+form{padding:0 16px 16px;margin-top:18px}.field{display:grid;grid-template-columns:100%}.hint,.options{gap:8px}
+article,.batch{padding:17px 16px}h3{font-size:17px}.meta time{margin:0}.meta{gap:6px}.filters select{margin:0}
+main{padding:24px 0 8px}h2{font-size:20px}.row{gap:8px}.detail{padding:12px}}
+
+</style></head>
+<body>
+<header><nav>
+<div class="brand"><svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="9" fill="#1E3A5F"/><path d="M8 12 18 7l10 5-10 5z" fill="#fff"/><path d="m8 18 10 5 10-5M8 24l10 5 10-5" stroke="#D9B380" stroke-width="2.5" fill="none"/></svg>RCI<span>Retraction &amp;<br>Contestation Index</span></div>
+<div class="row"><button id="about">查询说明</button><a href="https://github.com/cyjxwc-ship-it/retraction-contestation-index" target="_blank" rel="noopener">GitHub ↗</a></div>
+</nav></header>
+<section class="hero"><div class="wrap">
+<svg id="graph" viewBox="0 0 450 204" aria-hidden="true"></svg>
+<div class="kicker">RETRACTION WATCH　/　<span id="size">公开记录</span></div>
+<h1>学术记录检索</h1>
+<div style="color:var(--muted)">查找撤稿、关注声明与更正记录，核对作者署名和论文出处。</div>
+<form>
+<div class="tabs"></div>
+<div class="field">
+<label id="single"><span id="caption">作者姓名</span><input id="q" autocomplete="off" required></label>
+<label id="institution">论文机构（选填）<input id="aff" placeholder="如 University of Otago"></label>
+<label id="partner">共同作者（选填）<input id="co" placeholder="输入完整姓名"></label>
+<label id="multiple" hidden>每行一位作者，可从 Excel 粘贴姓名和机构两列（最多 50 行）<textarea id="batch" rows="4" placeholder="姓名, 机构&#10;姓名"></textarea></label>
+<button class="primary"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>检索</button>
+</div>
+<div class="options"><label><input type="checkbox" id="strict"> 仅完整署名（含倒序）</label><label><input type="checkbox" id="require"> 仅显示机构匹配的论文</label></div>
+<div class="hint">试一试 <span id="examples" class="row"></span><button type="reset" class="reset">清空条件</button></div>
+</form></div></section>
+<main aria-live="polite" style="overflow-wrap:anywhere"></main>
+<footer>数据来自 Retraction Watch 本地快照，部分论文附 PubPeer 评论摘录，可按需查询原讨论。记录针对论文，不能据此认定作者存在不当行为。未命中不代表没有相关记录。</footer>
+<dialog><h2>如何核对作者身份</h2>
+<p>优先用论文上的完整英文署名。系统忽略大小写、音标和常见分隔符，也会提示姓氏前置、中间名和首字母等变体。单个词只能作为线索。</p>
+<p>输入机构中的辨识词（如 Otago），匹配的论文会优先显示。机构来自整篇论文，无法确定属于哪位作者。共同作者须在同一篇论文中另有完整署名。</p>
+<p>点击标题查看原文，结合作者单位、ORCID 和通讯邮箱复核。日期指记录事件日期，单篇论文可能有多条事件。索引仅覆盖有 DOI 的收录记录。</p>
+<button class="primary" onclick="this.closest('dialog').close()">知道了</button></dialog>
+<script>
+const $=s=>document.querySelector(s), main=$('main'), form=$('form')
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
+const modes={author:['作者查询','M16 21v-2a6 6 0 0 0-12 0v2 M14 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0'],
+paper:['论文查询','M5 2h9l5 5v15H5z M14 2v6h5 M9 12h6 M9 16h6'],
+batch:['批量作者','M15 21v-2a6 6 0 0 0-12 0v2 M13 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M16 4q6 3 0 7 M18 14q4 1 4 7']}
+$('.tabs').innerHTML=Object.entries(modes).map(([k,[label,path]])=>`<button type="button" data-mode="${k}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="${path}"/></svg>${label}</button>`).join('')
+// A small citation network, projected onto a tilted sphere.
+const points=Array.from({length:92},(_,i)=>{
+ const z=1-2*i/92, r=Math.sqrt(1-z*z), t=i*2.4
+ return [275+145*r*Math.cos(t),157+145*z,145*r*Math.sin(t)]
+})
+$('#graph').innerHTML=points.map(([x,y,z],i)=>points.slice(i+1).map(([u,v,w])=>Math.hypot(u-x,v-y,w-z)<63?`<path d="M${x} ${y}L${u} ${v}" stroke="#7C93B4" opacity="${z>0?.28:.09}"/>`:'').join('')+`<circle cx="${x}" cy="${y}" r="${i%5?2.8:6}" fill="${i%7?'#2E4E75':'#B45309'}" opacity="${z>0?.8:.24}"/>`).join('')
+const examples={author:['Ping Liu','Nurul Nadia Rudi'],paper:['10.1186/s12943-019-0958-6','machine learning'],batch:['Ping Liu, Otago\nNurul Nadia Rudi']}
+let mode, active, serial=0, batchRows=[], controller
+const labels={'Retraction':'撤稿','Correction':'更正','Expression of concern':'关注声明','Reinstatement':'恢复发表'}
+const kinds={exact:'完整署名',reversed:'姓名倒序',middle:'含中间名',initial:'首字母相符',partial:'部分姓名'}
+function clearValidity(){$('#aff').setCustomValidity('')}
+function switchMode(k){
+ clearValidity()
+ if(k===mode)return
+ mode=k
+ for(const b of document.querySelectorAll('[data-mode]'))b.setAttribute('aria-pressed',b.dataset.mode===k)
+ for(const el of [$('#institution'),$('#partner'),$('.options')])el.hidden=k!=='author'
+ $('#single').hidden=$('#q').disabled=k==='batch'
+ $('#multiple').hidden=$('#batch').disabled=k!=='batch'
+ $('#batch').required=k==='batch'
+ $('#caption').textContent=k==='paper'?'论文 DOI 或标题关键词':'作者姓名'
+ $('#q').placeholder=k==='paper'?'粘贴 DOI、doi.org 链接或输入标题关键词':'如 Ping Liu'
+ $('#q').value=''
+ $('#examples').innerHTML=examples[k].map((v,i)=>`<button type="button" data-example="${i}">${k==='batch'?'填入示例名单':v}</button>`).join('')
+}
+function fill(name,aff=''){
+ clearValidity()
+ switchMode('author')
+ $('#q').value=name;$('#aff').value=aff;$('#co').value=''
+ $('#strict').checked=$('#require').checked=false
+ form.requestSubmit()
+}
+$('#about').onclick=()=>$('dialog').showModal()
+form.onclick=e=>{
+ const b=e.target.closest('button')
+ if(!b)return
+ if(b.dataset.mode){switchMode(b.dataset.mode);$(mode==='batch'?'#batch':'#q').focus()}
+ if(b.dataset.example!==undefined){
+ const v=examples[mode][b.dataset.example]
+ if(mode==='batch')$('#batch').value=v
+ else if(mode==='author')fill(v)
+ else{$('#q').value=v;form.requestSubmit()}
+ }
+}
+form.onreset=()=>{clearValidity();batchRows=[];run({mode:'home'})}
+form.onsubmit=e=>{
+ e.preventDefault()
+ let q=$(mode==='batch'?'#batch':'#q').value.trim()
+ if(mode==='author'&&/^(?:https?:\/\/(?:dx\.)?doi\.org\/|doi:\s*)?10\.\d+\//i.test(q)){switchMode('paper');$('#q').value=q}
+ if(mode==='author'&&q.includes('\t')&&!$('#aff').value){
+ const [name,...rest]=q.split('\t')
+ $('#q').value=q=name.trim();$('#aff').value=rest.join(' ').trim()
+ }
+ const params={mode,q}
+ if(mode==='author'){
+ Object.assign(params,{aff:$('#aff').value.trim(),co:$('#co').value.trim(),strict:+$('#strict').checked,require:+$('#require').checked})
+ if(params.require&&!params.aff){$('#aff').focus();$('#aff').setCustomValidity('请先输入机构');$('#aff').reportValidity();return}
+ }
+ run(params)
+}
+$('#aff').oninput=clearValidity
+$('#require').onchange=$('#aff').oninput
+const link=(url,txt)=>`<a target="_blank" rel="noopener noreferrer" href="${esc(url)}">${esc(txt)} ↗</a>`
+const pubpeerLink=doi=>link('https://pubpeer.com/search?q='+encodeURIComponent(doi),'在 PubPeer 查询讨论')
+function record(r,inline){
+ const m=r.match, parts=s=>s.split(';').map(v=>v.trim()).filter(Boolean)
+ const authors=parts(r.authors).map(a=>`<button data-author="${esc(a)}">${r.signatures?.includes(a)||r.partners?.includes(a)?'<mark>'+esc(a)+'</mark>':esc(a)}</button>`).join(' · ')
+ const inst=parts(r.institution).map(a=>r.institutions?.includes(a)?'<mark>'+esc(a)+'</mark>':esc(a)).join('<br>')
+ const badge={Retraction:'red',Correction:'blue','Expression of concern':'amber'}[r.nature]||''
+ const url='https://doi.org/'+encodeURIComponent(r.doi).replaceAll('%2F','/')
+ const date=r.date.split(' ')[0].split('/')
+ const reason=parts(r.reason).map(esc).join(' · ')
+ return `<article><div class="row meta"><span class="badge ${badge}">${esc(labels[r.nature]||r.nature)}</span>${esc(r.journal)}<time>${date.length===3?esc([date[2],date[0].padStart(2,'0'),date[1].padStart(2,'0')].join('-')):'日期不详'}</time></div>
+ <h3>${link(url,r.title||r.doi)}</h3>
+ ${m?`<div class="row"><strong>${esc(r.signatures.join(' · '))}</strong><span class="badge ${['exact','reversed'].includes(m)?'':'amber'}">${kinds[m]}</span>${r.institutions.length?'<span class="badge">论文机构相符</span>':''}${r.partners.length?'共同署名 '+esc(r.partners.join(' · ')):''}</div>`:`<div>${esc(parts(r.authors).slice(0,4).join(' · '))}${parts(r.authors).length>4?' 等':''}</div>`}
+ <div class="meta">${esc(r.doi)}　${reason?' ·　'+reason:''}</div>
+ <details><summary>作者、机构与讨论${r.discussion?' · PubPeer 评论摘录':''}</summary><div class="detail"><b>全部署名 · 点击姓名检索</b>${authors||'未提供'}<b>论文所列机构 · 无法逐人对应</b>${inst||'未提供'}
+ <p>${link(url,'查看原文')}　${!r.doi?'':inline?`<button data-doi="${esc(r.doi)}">${r.discussion?'读取最新正文':'查询 PubPeer 讨论'}</button>`:pubpeerLink(r.doi)}</p><div class="discussion" aria-live="polite">${r.discussion?commentsHtml(r.discussion):''}</div></div></details></article>`
+}
+function paperDiscussion(r){
+ const saved=r.discussion
+ const state=saved?.snapshot&&!saved.comments?.length?'有讨论记录':r.hit?('PubPeer 已命中'+(Number.isInteger(r.count)?' · '+r.count+' 条评论':'')):saved?'有评论摘录':r.checked?'本次未命中':'未核查'
+ return `<details><summary>${state} · ${esc(r.title||r.doi)}</summary><div class="detail">${r.signature?esc(r.signature)+(r.matched?'':'（姓名待核对）'):''}
+ <p>${r.doi?link('https://doi.org/'+encodeURIComponent(r.doi),r.doi):''}　${saved?'':r.hit?`<button data-doi="${esc(r.doi)}">读取最新正文</button>`:pubpeerLink(r.doi)}</p><div class="discussion">${saved?commentsHtml(saved):''}</div></div></details>`
+}
+function screeningPanel(d,p){
+ const info=d.screening
+ if(!info)return ''
+ const msg=info.status==='snapshot'?`快照 ${d.snapshot_date||'不可用'} · 共收录 ${d.snapshot_count} 篇`:info.source==='doi'?`已核查 ${info.checked}/${info.candidates} 个 DOI，命中 ${info.results.length} 篇${info.status==='empty'?'，无候选 DOI':info.status!=='ok'?'，核查未完成':''}`:{ok:'接口返回 '+info.results.length+' 篇候选论文',partial:'仅返回部分结果',limited:'暂时限流，未完成查询',unavailable:'接口未返回有效结果',unconfigured:'授权接口未配置，未实时核查'}[info.status]
+ const manual=link('https://pubpeer.com/search?q='+encodeURIComponent(p.q),'到 PubPeer 核对')
+ return `<section class="detail"><strong>PubPeer · ${esc(msg)}${info.cached?'（缓存）':''}</strong>　${manual}
+ <div><small>${info.source==='doi'?'仅核查输入的 DOI 或撤稿库中匹配的论文。':p.mode==='author'?'按姓名查询，不含机构及合作者筛选。请核实同名作者。':'按 DOI 或标题查询。'}未命中不能排除存在讨论。</small></div>
+ ${info.results.map(paperDiscussion).join('')}</section>`
+}
+function authorPanel(d,p){
+ const hits=d.discussions||[]
+ return `<section class="detail"><h2>PubPeer · 匹配讨论 ${hits.length} 篇</h2>
+ <small>当前姓名及筛选条件对应 ${d.candidate_dois} 个不同 DOI。同名作者需核实。</small>
+ ${hits.map(paperDiscussion).join('')}
+ <p><button data-morepapers>按姓名查 Crossref 论文</button></p>
+ <small>扩展检索包含未撤稿论文，仅使用姓名，不限机构。未核查或未命中均不能排除存在讨论。</small>
+ <div id="papersStatus" aria-live="polite"></div><div id="papersList"></div></section>`
+}
+async function morePapers(b){
+ const status=$('#papersStatus'), list=$('#papersList')
+ b.disabled=true
+ status.textContent='正在查询 Crossref…'
+ try{
+ const res=await fetch('/api/search?'+new URLSearchParams({mode:'publications',q:active.q,cursor:b.dataset.cursor||'*'}),{signal:controller.signal})
+ let data=await res.json()
+ if(!res.ok||!data.papers){
+ const params=new URLSearchParams({'query.author':active.q,rows:40,cursor:b.dataset.cursor||'*',select:'DOI,title,author'})
+ const direct=await fetch('https://api.crossref.org/works?'+params,{signal:controller.signal,referrerPolicy:'no-referrer'})
+ if(!direct.ok)throw Error()
+ const {message}=await direct.json()
+ data={cursor:message.items.length===40?message['next-cursor']:null,papers:message.items.filter(w=>w.DOI).map(w=>({
+ doi:w.DOI.toLowerCase(),title:w.title?.[0],signature:(w.author||[]).slice(0,3).map(a=>[a.given,a.family].filter(Boolean).join(' ')||a.name).join(', '),checked:false
+ }))}
+ }
+ const seen=new Set(Array.from(list.children,x=>x.dataset.paper))
+ const rows=data.papers.filter(r=>!seen.has(r.doi)&&seen.add(r.doi))
+ for(const r of rows){
+ const item=document.createElement('div')
+ item.dataset.paper=r.doi
+ item.dataset.checked=+r.checked
+ item.dataset.hit=+(!!r.hit||!!r.discussion)
+ item.innerHTML=paperDiscussion(r)
+ if(+item.dataset.hit)list.prepend(item)
+ else list.append(item)
+ }
+ const all=Array.from(list.children)
+ const n=all.filter(x=>+x.dataset.checked).length
+ status.textContent=`已列出 ${all.length} 个 DOI · 实时核查 ${n} · 未实时核查 ${all.length-n} · 有讨论或摘录 ${all.filter(x=>+x.dataset.hit).length}${data.cursor?' · 还有候选论文':' · 已到本次检索末页'}`
+ b.hidden=!data.cursor
+ b.dataset.cursor=data.cursor||''
+ b.textContent='继续查下一页'
+ }catch{status.textContent='本页查询失败，未完成核查。可重试或在 PubPeer 按姓名搜索。'}
+ finally{b.disabled=false}
+}
+function render(d,p){
+ if(p.mode==='batch'){
+ batchRows=d.results
+ return `<h2>批量查询 · ${batchRows.length} 位</h2><small>完整署名含倒序。点击查看候选论文与匹配依据。</small><div class="list">${batchRows.map((r,i)=>`<div class="row batch"><strong>${esc(r.name)}　<small>${esc(r.aff)}</small></strong>完整署名 ${r.full}　候选 ${r.count} ${r.aff?'　论文机构相符 '+r.related:''}<small>PubPeer 核查 ${r.pubpeer_checked}/${r.doi_count} · 命中 ${r.pubpeer_hits} · 本地摘录 ${r.pubpeer_saved}</small><button data-person="${i}">查看记录 →</button></div>`).join('')}</div>`
+ }
+ const home=p.mode==='home', off=p.offset||0, total=home?0:Object.values(d.counts).reduce((a,b)=>a+b,0)
+ let html=home?'<div class="row"><h2>近期公开记录</h2><small>按事件日期排列</small></div>':`
+ <div class="row"><h2>Retraction Watch · ${esc([p.q,p.aff,p.co].filter(Boolean).join(' · '))} ·  ${d.total} 条${p.mode==='author'?'候选':''}记录</h2></div>
+ ${p.mode==='author'?'<small>同名可能对应不同作者。机构属于论文，请结合共同作者及原文核实身份。</small>':''}
+ ${screeningPanel(d,p)}
+ ${p.mode==='author'?authorPanel(d,p):''}
+ <div class="filters">${Object.entries({'':total,...d.counts}).map(([k,n])=>`<button data-category="${esc(k)}" aria-pressed="${k===(p.nature||'')}">${esc(labels[k]||k||'全部')} ${n}</button>`).join('')}
+ <select aria-label="排序"><option value="">相关性优先</option><option value="date" ${p.sort==='date'?'selected':''}>事件日期从新到旧</option></select></div>`
+ html+='<div class="list">'+(d.works.map(r=>record(r,d.pubpeer_inline)).join('')||'<div class="empty">当前索引未找到匹配记录。请核对拼写、改用论文 DOI，或放宽筛选条件。</div>')+'</div>'
+ if(d.total>10)html+=`<div class="row pager"><button data-page="-10" ${off?'':'disabled'}>上一页</button>　${off/10+1} / ${Math.ceil(d.total/10)}　<button data-page="10" ${off+10>=d.total?'disabled':''}>下一页</button></div>`
+ return html
+}
+async function run(p){
+ const id=++serial
+ controller?.abort();controller=new AbortController()
+ active=p
+ main.innerHTML='<div class="empty">正在查询本地索引…</div>'
+ try{
+ const body=new URLSearchParams(p), batch=p.mode==='batch'
+ const res=await fetch('/api/search'+(batch?'':'?'+body),{signal:controller.signal,...(batch?{method:'POST',body}:{})})
+ const d=await res.json()
+ if(id!==serial)return
+ if(!res.ok||d.error)throw Error(d.error||'服务暂不可用')
+ if(d.size)$('#size').textContent=d.size.toLocaleString()+' 条公开记录'
+ main.innerHTML=(batchRows.length && p.mode==='author'?'<button data-back>← 返回批量名单</button>':'')+render(d,p)
+ if(p.mode!=='home')main.scrollIntoView({block:'start'})
+ }catch(e){if(id===serial)main.innerHTML='<p>查询失败，请检查输入或稍后重试。 '+esc(e.message)+'</p><button data-retry>重新查询</button>'}
+}
+function commentsHtml(d){
+ const items=d.comments||[]
+ const source=/^https:\/\/(www\.)?pubpeer\.com\//i.test(d.url)?link(d.url,'查看原讨论'):''
+ const caption=d.snapshot?`评论摘录 · ${esc(d.snapshot)} 快照 · 当时共 ${Number(d.total_comments)} 条`:`已读取 ${items.length} 条评论${d.total_comments?'（共 '+Number(d.total_comments)+' 条）':''}`
+ return '<strong>PubPeer</strong>　'+caption+'　'+source+
+ (items.length?items.map(c=>{
+ const person=typeof c.author==='object'?c.author?.name:c.author
+ const body=esc(c.text).replace(/!\[[^\]]*\]\((https:\/\/pubpeer\.com\/storage\/[\w./-]+)\)/gi,(_,url)=>link(url,'查看附图'))
+ return `<p><strong>${esc(person||'匿名')} · ${esc(c.created_at||c.date||c.role||'Peer')} ${c.is_author_response||c.role==='Author'?'作者回复':''} ${c.is_editor_response?'编辑回复':''}</strong><br>${body}${d.snapshot&&c.text.length>=400?'…':''}</p>`
+ }).join(''):'<p>接口未提供正文，请打开原讨论查看。</p>')
+}
+async function discussion(b){
+ const out=b.parentElement.nextElementSibling
+ const label=b.textContent
+ b.disabled=true;b.textContent='正在读取…'
+ try{
+ const res=await fetch('/api/discussion?discussion=1&doi='+encodeURIComponent(b.dataset.doi))
+ const d=await res.json()
+ if(!res.ok||d.unavailable||typeof d.found!=='boolean')throw Error()
+ out.innerHTML=d.found?(d.snapshot?'最新正文暂不可用。<br>':'')+commentsHtml(d):'本次查询未找到讨论。'+pubpeerLink(b.dataset.doi)
+ }catch{if(!out.textContent)out.innerHTML='站内查询暂不可用。'+pubpeerLink(b.dataset.doi)
+ else b.title='刷新失败，已保留原内容'}finally{b.disabled=false;b.textContent=label}
+}
+main.onchange=e=>run({...active,sort:e.target.value,offset:0})
+main.onclick=e=>{
+ const b=e.target.closest('button')
+ if(!b)return
+ const x=b.dataset
+ if(x.back!==undefined){
+ switchMode('batch')
+ ++serial;controller.abort()
+ active={mode:'batch'}
+ main.innerHTML=render({results:batchRows},active)
+ main.scrollIntoView()
+ }
+ if(x.author)fill(x.author)
+ if(x.person!==undefined){const r=batchRows[x.person];fill(r.name,r.aff)}
+ if(x.category!==undefined)run({...active,nature:x.category,offset:0})
+ if(x.page)run({...active,offset:(active.offset||0)+Number(x.page)})
+ if(x.morepapers!==undefined)morePapers(b)
+ if(x.doi)discussion(b)
+ if(x.retry!==undefined)run(active)
+}
+const requestedDoi=new URLSearchParams(location.search).get('paper')
+const requestedAuthor=new URLSearchParams(location.search).get('author')
+if(requestedAuthor){
+ fill(requestedAuthor)
+}else if(requestedDoi && /^10[.]\d{4,9}\/\S+$/i.test(requestedDoi)){
+ switchMode('paper')
+ $('#q').value=requestedDoi
+ run({mode:'paper',q:requestedDoi}).then(()=>{
+  const first=main.querySelector('details:has(.discussion strong)')
+  if(first)first.open=true
+ })
+}else{
+ switchMode('author')
+ run({mode:'home'})
+}
+</script></body></html>
